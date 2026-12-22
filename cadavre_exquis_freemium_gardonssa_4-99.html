@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29223d">
+<title>Cadavre exquis — édition Freemium</title>
+<style>
+:root{--ink:#29223d;--muted:#716b7c;--paper:#fffdf8;--line:#e8e1d6;--accent:#7656a8;--gold:#c5a66a;--bg:#f3f0f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 14px 48px}
+header{text-align:center;padding:14px 8px 20px}h1{font-family:Georgia,serif;font-size:clamp(2rem,8vw,3rem);margin:0;color:var(--ink)}header p{color:var(--muted);margin:5px 0}
+.panel,.sheet{background:var(--paper);border:1px solid #e7e0d6;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #2c20400b}
+h2{font-size:1.15rem;margin:0 0 12px}label{display:block;font-weight:650;font-size:.92rem;margin:12px 0 5px}
+input,textarea{width:100%;border:1px solid #d9d1c7;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:74px}input:focus,textarea:focus{outline:3px solid #7656a82b;border-color:var(--accent)}
+button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white}.secondary{background:#eee9f4;color:var(--ink)}.gold{background:#f0e4c9;color:#47391f}.full{width:100%;margin-top:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.player-chip{border:1px solid var(--line);border-radius:10px;padding:9px;background:white}
+.muted{color:var(--muted);font-size:.9rem}.lock{color:#98773e}.status{background:#f2eef7;padding:10px 12px;border-radius:10px;margin:10px 0}
+.progress{height:8px;border-radius:99px;background:#e9e4ed;overflow:hidden;margin:8px 0 14px}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.hidden{display:none!important}.story-line{padding:10px 8px;border-bottom:1px dashed var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.story-line:last-child{border:0}.tag{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.upgrade{border:1px solid #d8c59c;background:#fffaf0}.upgrade h2{color:#6b5124}
+.modal-backdrop{position:fixed;inset:0;background:#171322a8;display:grid;place-items:center;padding:18px;z-index:10}
+.modal{width:min(100%,480px);background:var(--paper);border-radius:18px;padding:22px;box-shadow:0 20px 60px #0004}
+.modal h2{font-family:Georgia,serif;font-size:1.6rem}.modal ul{padding-left:20px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+@media(max-width:480px){main{padding:12px 10px 36px}.panel,.sheet{padding:15px}.players{grid-template-columns:1fr 1fr}.row{flex-direction:column;align-items:stretch}}
+@media print{body{background:white}.no-print{display:none!important}.sheet{box-shadow:none;border:0}}
+
+/* Identité visuelle — carnet littéraire un peu fou */
+:root{
+ --ink:#29223d;--muted:#756d78;--paper:#fffaf0;--line:#ded4c6;
+ --accent:#70509a;--gold:#c49b58;--bg:#eee8df;
+}
+body{
+ background:
+   radial-gradient(ellipse at 12% 8%,#fffaf0 0,transparent 34%),
+   radial-gradient(ellipse at 92% 22%,#e7dff0 0,transparent 32%),
+   linear-gradient(135deg,#eee8df,#e9e4e8);
+ color:var(--ink);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+main{max-width:790px;padding-top:28px}
+.masthead{position:relative;padding:20px 12px 24px;margin-bottom:10px}
+.masthead h1{
+ font-family:Georgia,"Times New Roman",serif;
+ font-weight:700;letter-spacing:-.045em;
+ font-size:clamp(2.45rem,10vw,4rem);
+ line-height:1.04;color:#302541;
+}
+.masthead p{font-family:Georgia,serif;font-style:italic;font-size:1.05rem;color:#766b7c;margin-top:12px}
+.eyebrow{font-size:.68rem;letter-spacing:.19em;font-weight:800;color:#8a704f;margin-bottom:13px}
+.ornament{color:#a68b69;font-size:.9rem;letter-spacing:.18em;margin-top:16px}
+.panel,.sheet{
+ background:var(--paper);border:1px solid #ded5c8;border-radius:13px;
+ box-shadow:0 3px 7px #3025410a,0 16px 38px #3025410d;
+}
+.panel{padding:22px;margin:16px 0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:1.38rem;letter-spacing:-.02em;color:#342842}
+label{font-size:.88rem;color:#50465b;font-weight:750;letter-spacing:.01em}
+input,textarea,select{
+ border:1px solid #d8cdbf;border-radius:8px;background:#fffdf8;color:var(--ink);
+ box-shadow:inset 0 1px 2px #392d2008;
+}
+input,textarea{padding:14px}
+textarea{line-height:1.55}
+input:focus,textarea:focus,select:focus{outline:3px solid #70509a24;border-color:var(--accent)}
+button{border-radius:8px;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+button:active{transform:translateY(1px)}
+.primary{background:#654486;color:#fff;box-shadow:0 4px 0 #4d3568}
+.primary:hover{filter:brightness(1.07);box-shadow:0 5px 0 #4d3568}
+.secondary{background:#eee7f1;color:#3d304b;border:1px solid #ddd1e5}
+.gold{background:#f1e5cc;color:#4d3b23;border:1px solid #dfc99f}
+.status{background:#f0eaf4;border-left:3px solid #8a69a9;color:#50465b;border-radius:5px;padding:12px 14px}
+.sheet{padding:18px 20px;border-radius:12px}
+#visiblePrompt{font-family:Georgia,"Times New Roman",serif;font-size:1.12rem;line-height:1.65;color:#3a3045;margin-top:9px;padding:10px 12px;border-left:2px solid #b59a75;background:#fffdf8}
+.progress{height:7px;background:#e7dfd8}
+.progress span{background:linear-gradient(90deg,#70509a,#b28a60)}
+.player-chip{background:#fffdf8;border:1px solid #e3d9cd;border-radius:8px}
+.tag{color:#887c8a;letter-spacing:.13em}
+.story-line{border-bottom:1px solid #e9e0d5}
+.upgrade{background:#fff8e9;border-color:#ddc99e}
+.upgrade h2{color:#624a2a}
+.modal{border:1px solid #ded3c3;background:#fffaf0}
+.modal h2{font-family:Georgia,"Times New Roman",serif}
+footer{font-family:Georgia,serif;font-style:italic;color:#817687}
+@media(max-width:480px){
+ main{padding:12px 10px 34px}
+ .masthead{padding:16px 8px 20px}
+ .eyebrow{font-size:.58rem;letter-spacing:.14em}
+ .panel{padding:17px}
+ .sheet{padding:15px}
+}
+
+.choice-row{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border:1px solid #d9cbb5;border-radius:12px;background:#f7f1e8;cursor:pointer}
+.choice-row input{width:auto;margin:3px 0 0;accent-color:#59406f}
+.choice-row small{color:#716b7c;font-weight:400}
+
+.free-story-text{
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#29223d;
+  font-family:Georgia,serif;
+  font-size:1.12rem;
+  line-height:1.75;
+  white-space:normal;
+}
+</style>
+</head>
+<body>
+<main>
+<header class="masthead">
+  <div class="eyebrow">✦ LE CARNET DES HISTOIRES IMPROBABLES ✦</div>
+  <h1>Cadavre exquis</h1>
+  <p>Une phrase à la fois. Une histoire complètement imprévisible.</p>
+  <div class="ornament" aria-hidden="true">✧ ───── ❦ ───── ✧</div>
+</header>
+
+<section class="panel no-print" id="setup">
+  <h2>Préparer la partie</h2>
+  <div class="status"><strong>Version gratuite</strong> · 2 joueurs · 3 tours chacun · export JPG simple</div>
+  <label for="playerCount">Nombre de joueurs <span class="lock">🔒 Premium dès 3 joueurs</span></label>
+  <select id="playerCount" disabled style="width:100%;padding:12px;border:1px solid #d9d1c7;border-radius:10px;background:#f7f5f1;color:#716b7c"><option value="2">2 joueurs (gratuit)</option></select>
+  <div class="players" id="nameFields">
+    <div><label for="name0">Joueur 1</label><input id="name0" maxlength="24" value="Joueur 1"></div>
+    <div><label for="name1">Joueur 2</label><input id="name1" maxlength="24" value="Joueur 2"></div>
+  </div>
+  <div id="premiumSetupFields" class="hidden">
+    <label for="locationInput">Lieu (facultatif — Premium)</label>
+    <input id="locationInput" maxlength="80" placeholder="Ex. : chalet, camping, salon…">
+    <label class="choice-row" for="randomPlayerOption">
+      <input type="checkbox" id="randomPlayerOption">
+      <span><strong>🎲 Le hasard du destin</strong><br><small>Le prochain joueur est tiré au sort à chaque tour.</small></span>
+    </label>
+  </div>
+  <button class="primary full" id="startBtn">Commencer la partie</button>
+</section>
+
+<section class="panel hidden no-print" id="game">
+  <div class="row"><div><div class="tag" id="activeMode">À toi de jouer</div><h2 id="activeName">Joueur 1</h2></div><div style="text-align:right"><div class="tag" id="progressLabel">Progression gratuite</div><strong id="turnCount">0 / 6 tours</strong></div></div>
+  <div class="progress"><span id="progressFill"></span></div>
+  <div class="status" id="prompt">Lis seulement le fragment visible, puis ajoute ta contribution.</div>
+  <div id="gameLocationWrap" class="hidden">
+    <label for="gameLocationInput">Lieu de la partie (facultatif)</label>
+    <input id="gameLocationInput" maxlength="80" placeholder="Ex. : chalet, camping, salon…">
+    <p class="muted">Ce lieu apparaîtra sur l’export JPG complet.</p>
+  </div>
+  <div class="sheet">
+    <div class="tag">Ce que tu peux voir</div>
+    <div id="visiblePrompt" class="story-line">Joueur 1 commence l'histoire. À toi d'inventer la première phrase!</div>
+  </div>
+  <label for="hiddenPart">Ta partie cachée</label>
+  <textarea id="hiddenPart" maxlength="240" placeholder="Écris la suite sans montrer ton texte au prochain joueur…"></textarea>
+  <label for="visiblePart">Le petit début à laisser visible au prochain joueur</label>
+  <textarea id="visiblePart" maxlength="120" placeholder="Écris quelques mots pour lancer la suite…"></textarea>
+  <button class="primary full" id="nextBtn">Valider et passer au joueur suivant</button>
+  <button class="gold full hidden" id="finishBtn">🏁 Terminer la partie et révéler l’histoire</button>
+  <button class="secondary full hidden" id="unlimitedBtn">🔒 Débloquer des tours illimités avec la version Premium</button>
+  <button class="secondary full" id="restartBtn">Recommencer une partie</button>
+</section>
+
+<section class="panel hidden" id="reveal">
+  <h2>🎭 L'histoire complète</h2>
+  <p class="muted">Voici ce que votre cadavre exquis a fabriqué.</p>
+  <div class="sheet" id="story"></div>
+  <div class="row no-print">
+    <button class="primary" id="basicExportBtn">Exporter en JPG simple</button>
+    <button class="gold" id="fullExportBtn">🔒 Exporter le roman (JPG ou PDF)</button>
+  </div>
+  <button class="secondary full no-print" id="newGameBtn">Nouvelle histoire</button>
+  <p class="muted no-print">L’export gratuit conserve l’histoire et la couleur commune, sans date, lieu ni noms.</p>
+</section>
+
+<section class="panel upgrade hidden no-print" id="upgradeInline">
+  <h2>🔒 Envie de continuer?</h2>
+  <p>Vous avez utilisé les 3 tours gratuits par joueur. Passez à Premium pour poursuivre sans limite.</p>
+  <button class="gold full" id="upgradeInlineBtn">Débloquer des tours illimités avec la version Premium 🔥</button>
+</section>
+
+<footer>Une petite expérience ludique · Les parties restent dans cette page pendant la session.</footer>
+</main>
+
+<div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <h2 id="modalTitle">Débloquez Premium ✨</h2>
+  <p>Pour <strong>4,99 $ CAD</strong>, profitez de l'expérience complète :</p>
+  <ul><li>Jusqu'à 12 joueurs</li><li>Tours illimités</li><li>Une couleur par joueur</li><li>🎲 Option « Le hasard du destin » : tirage au sort du prochain joueur à chaque tour</li><li>Export du roman avec date, lieu et noms (JPG ou PDF multipage)</li><li>La Bibliothèque des absurdités — à venir</li></ul>
+  <p class="muted">Cette maquette ne traite aucun paiement. Le bouton ci-dessous active uniquement un mode de démonstration local; il ne constitue pas un achat et ne sécurise pas l'accès Premium.</p>
+  <button class="gold full" id="demoPremiumBtn">Activer le mode démo Premium</button>
+  <button class="secondary full" id="closeModalBtn">Continuer en gratuit</button>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+ const FREE_TURNS_PER_PLAYER=3, FREE_TOTAL=6;
+ const $=id=>document.getElementById(id);
+ let players=['Joueur 1','Joueur 2'], turns=[], counts=[0,0], active=0, isPremium=false, visibleSeed='', gameLocation='', randomTurns=false;
+ // Palette contrastée, répétée dans le même ordre au-delà de neuf joueurs.
+ const colors=['#1454B8','#C51E2C','#876900','#126B36','#171717','#6530A4','#B85B00','#007D8A','#B00062'];
+ function show(el,on=true){$(el).classList.toggle('hidden',!on)}
+ function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function freeComplete(){return !isPremium && counts.every(n=>n>=FREE_TURNS_PER_PLAYER)}
+ function refresh(){
+   $('activeName').textContent=players[active];
+   $('activeMode').textContent=randomTurns?'🎲 Le hasard du destin a choisi':'À toi de jouer';
+   $('turnCount').textContent=`${turns.length} / ${isPremium?'∞':FREE_TOTAL} tours`;
+   $('progressLabel').textContent=isPremium?'Progression Premium':'Progression gratuite';
+   show('finishBtn',isPremium);
+   $('progressFill').style.width=isPremium?'0%':`${turns.length/FREE_TOTAL*100}%`;
+   $('visiblePrompt').textContent=turns.length?turns[turns.length-1].visible:'Commence l’histoire par une phrase. Elle restera cachée au prochain joueur.';
+   $('hiddenPart').placeholder=turns.length
+     ?'Écris la suite sans montrer ton texte au prochain joueur…'
+     :'Commence l’histoire par une phrase, sans montrer ton texte au prochain joueur…';
+   const exhausted=counts[active]>=FREE_TURNS_PER_PLAYER && !isPremium;
+   $('nextBtn').disabled=exhausted;
+   show('unlimitedBtn',freeComplete());
+   $('nextBtn').textContent='Valider et passer au joueur suivant';
+   $('prompt').textContent=exhausted?'Tes 3 tours sont terminés.':`Tour ${counts[active]+1}${isPremium?'':' sur 3'} · Écris ta partie cachée et le début visible pour la personne suivante.`;
+ }
+ function start(){
+   const count=isPremium?Math.max(2,Math.min(12,Number($('playerCount').value)||2)):2;
+   players=Array.from({length:count},(_,i)=>($('name'+i)?.value.trim()||`Joueur ${i+1}`));
+   counts=Array(count).fill(0);gameLocation=$('locationInput').value.trim();
+   randomTurns=isPremium && $('randomPlayerOption').checked;
+   turns=[];active=0;visibleSeed='';
+   show('setup',false);show('game',true);show('reveal',false);show('upgradeInline',false);
+   show('gameLocationWrap',isPremium);
+   $('gameLocationInput').value=gameLocation;
+   $('hiddenPart').value='';$('visiblePart').value='';refresh();
+ }
+ function submit(){
+   if(!isPremium && counts[active]>=FREE_TURNS_PER_PLAYER){refresh();return}
+   const hidden=$('hiddenPart').value.trim(), visible=$('visiblePart').value.trim();
+   if(!hidden||!visible){alert('Remplis les deux parties avant de passer au joueur suivant.');return}
+   turns.push({player:players[active],playerIndex:active,hidden,visible,color:isPremium?colors[active%colors.length]:'#7957a6'});
+   counts[active]++;$('hiddenPart').value='';$('visiblePart').value='';
+   if(!isPremium && freeComplete()){
+     show('game',false);show('reveal',true);show('upgradeInline',true);renderStory();return;
+   }
+   // En mode aléatoire Premium, le prochain joueur est tiré au sort.
+   // On évite simplement de tirer deux fois de suite la même personne.
+   if(randomTurns && players.length>1){
+     const candidates=players.map((_,i)=>i).filter(i=>i!==active);
+     active=candidates[Math.floor(Math.random()*candidates.length)];
+   }else{
+     // Mode classique : rotation dans l'ordre des joueurs.
+     for(let step=1;step<=players.length;step++){
+       const candidate=(active+step)%players.length;
+       if(isPremium || counts[candidate]<FREE_TURNS_PER_PLAYER){active=candidate;break;}
+     }
+   }
+   refresh();
+ }
+ function finishGame(){
+   if(!isPremium)return;
+   if(turns.length===0){alert('Ajoutez au moins un tour avant de terminer la partie.');return}
+   if(!confirm('Terminer la partie et révéler toute l’histoire?'))return;
+   gameLocation=$('gameLocationInput').value.trim();
+   show('game',false);show('reveal',true);show('upgradeInline',false);
+   renderStory();
+ }
+ function turnColor(t){
+   const index=Number.isInteger(t.playerIndex)?t.playerIndex:Math.max(0,players.indexOf(t.player));
+   return isPremium?colors[index%colors.length]:'#7957a6';
+ }
+ function renderStory(){
+   if(!isPremium){
+     // Free edition: reveal the contributions as one continuous story,
+     // with no player columns, fragment labels, or separate blocks.
+     const continuous=turns.map(t=>`${t.hidden||''} ${t.visible||''}`.trim()).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();
+     $('story').innerHTML=`<p class="free-story-text">${escapeHtml(continuous)}</p>`;
+     return;
+   }
+   $('story').innerHTML=turns.map(t=>`<div class="story-line" style="border-left:4px solid ${turnColor(t)};padding-left:12px"><span class="tag">${escapeHtml(t.player)}</span><div>${escapeHtml(t.hidden)} ${escapeHtml(t.visible)}</div></div>`).join('');
+ }
+ function showUpgrade(){show('modalBackdrop',true)}
+ function activateDemo(){
+   isPremium=true;
+   // Demo entitlement only. Never use this local flag to validate a real purchase.
+   try{localStorage.setItem('cadavreExquisPremiumDemo','true')}catch(e){}
+   $('playerCount').disabled=false;
+   $('playerCount').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+2}">${i+2} joueurs</option>`).join('');
+   $('playerCount').value='2';
+   $('nameFields').innerHTML=Array.from({length:12},(_,i)=>`<div class="${i<2?'':'hidden'}" id="playerField${i}"><label for="name${i}">Joueur ${i+1}</label><input id="name${i}" maxlength="24" value="Joueur ${i+1}"></div>`).join('');
+   $('playerCount').addEventListener('change',()=>{
+     const n=Number($('playerCount').value);
+     for(let i=0;i<12;i++)show('playerField'+i,i<n);
+   });
+   show('premiumSetupFields',true);
+   alert('Mode démo Premium activé sur cet appareil. Aucun paiement réel n’a été effectué.');
+   show('modalBackdrop',false);
+   renderStory();$('fullExportBtn').textContent='Exporter le roman (JPG ou PDF)';
+ }
+ function exportJpg(full){
+   if(full&&!isPremium){showUpgrade();return}
+   if(full){exportNovelJpg();return}
+   const W=1100, PAD=82, CONTENT=W-PAD*2, SCALE=2;
+   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+   if(!ctx){alert('Ce navigateur ne permet pas de créer l’image.');return}
+   const font='30px Georgia', lineHeight=46;
+   ctx.font=font;
+   const lines=[];
+   let line=[], lineWidth=0;
+   turns.forEach(t=>{
+     const color=colors[(Number.isInteger(t.playerIndex)?t.playerIndex:Math.max(0,players.indexOf(t.player)))%colors.length];
+     const words=`${t.hidden||''} ${t.visible||''}`.trim().split(/\s+/).filter(Boolean);
+     words.forEach(word=>{
+       const prefix=line.length?' ':'';
+       const width=ctx.measureText(prefix+word).width;
+       if(line.length && lineWidth+width>CONTENT){
+         lines.push(line);line=[];lineWidth=0;
+       }
+       const actual=(line.length?' ':'')+word;
+       const actualWidth=ctx.measureText(actual).width;
+       const last=line[line.length-1];
+       if(last&&last.color===color)last.text+=actual;
+       else line.push({text:actual,color});
+       lineWidth+=actualWidth;
+     });
+   });
+   if(line.length)lines.push(line);
+   const titleY=PAD+52, textY=PAD+142;
+   const legendTop=textY+Math.max(1,lines.length)*lineHeight+34;
+   const legendRows=Math.ceil(players.length/2);
+   const height=Math.max(700,legendTop+38+legendRows*25+PAD);
+   canvas.width=W*SCALE;canvas.height=height*SCALE;ctx.scale(SCALE,SCALE);
+   ctx.fillStyle='#fffdf8';ctx.fillRect(0,0,W,height);
+   ctx.fillStyle='#29223d';ctx.font='bold 52px Georgia';ctx.fillText('Cadavre exquis',PAD,titleY);
+   ctx.font=font;
+   let y=textY;
+   lines.forEach(row=>{
+     let x=PAD;
+     row.forEach(segment=>{
+       ctx.fillStyle=segment.color;
+       ctx.fillText(segment.text,x,y);
+       x+=ctx.measureText(segment.text).width;
+     });
+     y+=lineHeight;
+   });
+   // Legend maps every ink colour to the player who wrote it.
+   const ruleY=legendTop;
+   ctx.strokeStyle='#d8d0c6';ctx.lineWidth=1;
+   ctx.beginPath();ctx.moveTo(PAD,ruleY);ctx.lineTo(W-PAD,ruleY);ctx.stroke();
+   ctx.fillStyle='#29223d';ctx.font='bold 17px Georgia';ctx.textAlign='left';
+   ctx.fillText('LÉGENDE DES JOUEURS',PAD,ruleY+27);
+   ctx.font='17px Georgia';
+   players.forEach((name,i)=>{
+     const col=i<6?0:1, row=i%6;
+     const x=PAD+col*440, yy=ruleY+56+row*25;
+     ctx.fillStyle=colors[i%colors.length];ctx.fillRect(x,yy-13,13,13);
+     ctx.fillStyle='#29223d';ctx.fillText(name,x+22,yy);
+   });
+   try{
+     canvas.toBlob(blob=>{
+       if(!blob){alert('Chrome n’a pas réussi à créer le JPG. Essaie de nouveau.');return}
+       const url=URL.createObjectURL(blob),a=document.createElement('a');
+       a.href=url;a.download='cadavre-exquis.jpg';
+       document.body.appendChild(a);a.click();a.remove();
+       setTimeout(()=>URL.revokeObjectURL(url),3000);
+     },'image/jpeg',0.94);
+   }catch(err){alert('Erreur pendant la création du JPG : '+err.message)}
+ }
+ function novelTextColor(t){ return turnColor(t); }
+ function exportNovelPdf(){
+   if(!turns.length){alert('Il n’y a aucune histoire à exporter.');return}
+   const W=816,H=1056,S=2,LEFT=105,RIGHT=105,TOP=118,BOTTOM=160;
+   const measure=document.createElement('canvas').getContext('2d');
+   if(!measure){alert('Ce navigateur ne permet pas de créer l’image.');return}
+   const font='19px Georgia', lineHeight=29, maxWidth=W-LEFT-RIGHT;
+   measure.font=font;
+   const pages=[[]];let page=0,y=TOP,line=[],lineWidth=0,firstLine=true;
+   const indent=30;
+   function commitLine(){
+     if(!line.length)return;
+     pages[page].push({segments:line,y,indent:firstLine?indent:0});
+     firstLine=false;line=[];lineWidth=0;y+=lineHeight;
+     if(y>H-BOTTOM){pages.push([]);page++;y=TOP;}
+   }
+   // Treat the whole story as one continuous paragraph. Each word keeps
+   // the ink colour of the player who contributed it.
+   turns.forEach(t=>{
+     const words=`${t.hidden} ${t.visible}`.trim().split(/\s+/).filter(Boolean);
+     words.forEach(word=>{
+       const space=line.length? ' ':'';
+       const part=space+word;
+       const width=measure.measureText(part).width;
+       const available=maxWidth-(firstLine?indent:0);
+       if(line.length && lineWidth+width>available)commitLine();
+       const actualSpace=line.length?' ':'';
+       const actual=actualSpace+word;
+       const actualWidth=measure.measureText(actual).width;
+       const color=novelTextColor(t);
+       const last=line[line.length-1];
+       if(last && last.color===color)last.text+=actual;
+       else line.push({text:actual,color});
+       lineWidth+=actualWidth;
+     });
+   });
+   commitLine();
+   if(!pages[pages.length-1].length && pages.length>1)pages.pop();
+   const date=new Date().toLocaleDateString('fr-CA');
+   function makePage(index){
+     const canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;
+     const c=canvas.getContext('2d');c.scale(S,S);
+     c.fillStyle='#fffdf8';c.fillRect(0,0,W,H);
+     if(index===0){
+       c.fillStyle='#29223d';c.font='bold 25px Georgia';c.fillText('Cadavre exquis',LEFT,64);
+       c.fillStyle='#817987';c.font='12px Georgia';
+       c.fillText(`${date}   ·   ${gameLocation||'Lieu non précisé'}`,LEFT,86);
+       c.strokeStyle='#d8d0c6';c.lineWidth=.7;c.beginPath();c.moveTo(LEFT,101);c.lineTo(W-RIGHT,101);c.stroke();
+     }
+     c.textBaseline='alphabetic';c.font=font;
+     pages[index].forEach(row=>{
+       let x=LEFT+row.indent;
+       row.segments.forEach(segment=>{
+         c.fillStyle=segment.color;c.fillText(segment.text,x,row.y);
+         x+=c.measureText(segment.text).width;
+       });
+     });
+     if(index===pages.length-1){
+       const legendTop=H-132;
+       c.strokeStyle='#d8d0c6';c.lineWidth=.7;
+       c.beginPath();c.moveTo(LEFT,legendTop-18);c.lineTo(W-RIGHT,legendTop-18);c.stroke();
+       c.fillStyle='#29223d';c.font='bold 13px Georgia';c.textAlign='left';
+       c.fillText('LÉGENDE DES JOUEURS',LEFT,legendTop);
+       c.font='11px Georgia';
+       players.forEach((name,i)=>{
+         const col=i<6?0:1, row=i%6;
+         const x=LEFT+col*305, y=legendTop+22+row*15;
+         c.fillStyle=colors[i%colors.length];c.fillRect(x,y-9,9,9);
+         c.fillStyle='#29223d';c.fillText(name,x+16,y);
+       });
+     }
+     c.fillStyle='#8a8490';c.font='12px Georgia';c.textAlign='center';
+     c.fillText(String(index+1),W/2,H-42);
+     return canvas.toDataURL('image/jpeg',0.94);
+   }
+   // One page = automatic JPG. More than one page = a single PDF file.
+   try{
+     if(pages.length===1){
+       const image=makePage(0),a=document.createElement('a');
+       a.href=image;a.download='cadavre-exquis-roman.jpg';
+       document.body.appendChild(a);a.click();a.remove();
+       return;
+     }
+     if(!window.jspdf || !window.jspdf.jsPDF){
+       alert('Le module PDF n’a pas pu se charger. Vérifie ta connexion Internet puis recharge la page.');
+       return;
+     }
+     const {jsPDF}=window.jspdf;
+     const pdf=new jsPDF({orientation:'portrait',unit:'in',format:[8.5,11],compress:true});
+     pages.forEach((_,i)=>{
+       if(i>0)pdf.addPage([8.5,11],'portrait');
+       pdf.addImage(makePage(i),'JPEG',0,0,8.5,11,undefined,'FAST');
+     });
+     pdf.save('cadavre-exquis-roman.pdf');
+   }catch(err){alert('Erreur pendant l’export du roman : '+err.message)}
+ }
+ $('startBtn').addEventListener('click',start);
+ $('nextBtn').addEventListener('click',submit);
+ $('finishBtn').addEventListener('click',finishGame);
+ $('unlimitedBtn').addEventListener('click',showUpgrade);
+ $('upgradeInlineBtn').addEventListener('click',showUpgrade);
+ $('fullExportBtn').addEventListener('click',()=>isPremium?exportNovelPdf():showUpgrade());
+ $('basicExportBtn').addEventListener('click',()=>exportJpg(false));
+ $('restartBtn').addEventListener('click',()=>{show('game',false);show('setup',true)});
+ $('newGameBtn').addEventListener('click',()=>{show('reveal',false);show('upgradeInline',false);show('setup',true)});
+ $('closeModalBtn').addEventListener('click',()=>show('modalBackdrop',false));
+ $('demoPremiumBtn').addEventListener('click',activateDemo);
+ try{if(localStorage.getItem('cadavreExquisPremiumDemo')==='true'){$('modalTitle').textContent='Mode démo Premium déjà activé';}}catch(e){}
+})();
+</script>
+</body></html>
